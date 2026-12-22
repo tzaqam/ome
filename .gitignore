@@ -1,0 +1,13 @@
+.build/
+.swiftpm/
+Sources/OmeCore/Resources/scrcpy-server
+*.xcodeproj/xcuserdata
+.DS_Store
+build/
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.kotlin/

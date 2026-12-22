@@ -1,0 +1,30 @@
+name: It works on my phone
+description: Ome runs on a phone that isn't listed yet.
+labels: [compatibility]
+body:
+  - type: input
+    id: phone
+    attributes:
+      label: Phone
+      placeholder: Pixel 7
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      placeholder: "14"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "14.6"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything odd
+      placeholder: Nothing, or what didn't quite work.
