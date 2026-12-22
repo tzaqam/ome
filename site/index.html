@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ome</title>
+<meta name="description" content="Open any app from your Android phone in its own Mac window, with its icon in the Dock and in ⌘Tab.">
+<meta property="og:title" content="Ome: your Android apps, as Mac apps">
+<meta property="og:description" content="Open any app from your Android phone in its own Mac window, with its icon in the Dock and in ⌘Tab.">
+<meta property="og:image" content="https://tzaqam.github.io/ome/media/social-preview.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232A6E57'/%3E%3Cstop offset='1' stop-color='%23163D31'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1024' height='1024' rx='230' fill='url(%23b)'/%3E%3Cpath d='M227.56,142.22 H483.56 A85.33,85.33 0 0 1 568.89,227.56 V796.44 A85.33,85.33 0 0 1 483.56,881.78 H227.56 A85.33,85.33 0 0 1 142.22,796.44 V227.56 A85.33,85.33 0 0 1 227.56,142.22 Z' fill='%233DDC84' transform='rotate(4 355.56 512)'/%3E%3Cpath d='M227.56,455.11 H796.44 A85.33,85.33 0 0 1 881.78,540.44 V796.44 A85.33,85.33 0 0 1 796.44,881.78 H227.56 A85.33,85.33 0 0 1 142.22,796.44 V540.44 A85.33,85.33 0 0 1 227.56,455.11 Z' fill='%23F6F2EA' transform='rotate(-5 512 668.44)'/%3E%3C/svg%3E">
+<style>
+:root {
+  --ground: #f5f5f7;
+  --surface: #ffffff;
+  --ink: #1d1d1f;
+  --ink-soft: #6e6e73;
+  --hairline: #d2d2d7;
+  --jade: #2a6e57;
+  --jade-deep: #1f5543;
+  --on-jade: #ffffff;
+  --code-bg: #ececf0;
+  --shadow: 0 24px 60px rgba(0, 0, 0, .14), 0 4px 14px rgba(0, 0, 0, .06);
+  --font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #000000; --surface: #1c1c1e; --ink: #f5f5f7; --ink-soft: #a1a1a6; --hairline: #38383a;
+    --jade: #3a9a79; --jade-deep: #4fb38f; --on-jade: #04140e; --code-bg: #2c2c2e;
+    --shadow: 0 24px 60px rgba(0, 0, 0, .6), 0 4px 14px rgba(0, 0, 0, .4);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #000000; --surface: #1c1c1e; --ink: #f5f5f7; --ink-soft: #a1a1a6; --hairline: #38383a;
+  --jade: #3a9a79; --jade-deep: #4fb38f; --on-jade: #04140e; --code-bg: #2c2c2e;
+  --shadow: 0 24px 60px rgba(0, 0, 0, .6), 0 4px 14px rgba(0, 0, 0, .4);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--ground); color: var(--ink);
+  font: 17px/1.5 var(--font); -webkit-font-smoothing: antialiased;
+}
+img, video { display: block; max-width: 100%; height: auto; }
+a { color: var(--jade); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--jade); outline-offset: 3px; border-radius: 8px; }
+
+.wrap {
+  max-width: 1080px; margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+
+header.top { padding-block: 18px; }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 600 19px var(--font-display); color: var(--ink); text-decoration: none; }
+.brand svg { width: 30px; height: 30px; }
+.top nav a { color: var(--ink-soft); text-decoration: none; font-size: 15px; }
+.top nav a:hover { color: var(--ink); }
+
+.hero { padding-block: 48px 32px; text-align: center; }
+.hero h1 {
+  font: 700 clamp(40px, 7vw, 72px)/1.04 var(--font-display); letter-spacing: -.035em;
+  margin: 0 auto; max-width: 14ch; text-wrap: balance;
+}
+.hero .lede { font-size: clamp(18px, 2.2vw, 22px); color: var(--ink-soft); max-width: 36ch; margin: 18px auto 0; text-wrap: balance; }
+.cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 22px; margin-top: 30px; }
+.button {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--jade); color: var(--on-jade); text-decoration: none;
+  font: 600 17px var(--font); padding: 13px 24px; border-radius: 980px;
+  transition: background .2s;
+}
+.button:hover { background: var(--jade-deep); }
+.button svg { width: 18px; height: 18px; }
+.cta .secondary { font-size: 17px; text-decoration: none; }
+.cta .secondary:hover { text-decoration: underline; }
+.facts { margin-top: 14px; color: var(--ink-soft); font-size: 14px; }
+
+.stage { margin-top: 44px; }
+.stage video { width: 100%; border-radius: 14px; box-shadow: var(--shadow); background: #1b4f6f; }
+
+section { padding-block: 72px; }
+section h2 {
+  font: 700 clamp(28px, 4vw, 40px)/1.1 var(--font-display); letter-spacing: -.02em;
+  margin: 0 0 10px; text-wrap: balance;
+}
+section .sub { color: var(--ink-soft); margin: 0; max-width: 52ch; }
+
+.feature {
+  display: grid; grid-template-columns: 1fr 1.35fr; gap: 48px; align-items: center;
+  padding-block: 40px;
+}
+.feature + .feature { border-top: 1px solid var(--hairline); }
+.feature:nth-of-type(even) .shot { order: -1; }
+.feature h3 { font: 700 26px/1.15 var(--font-display); letter-spacing: -.015em; margin: 0 0 10px; text-wrap: balance; }
+.feature p { margin: 0; color: var(--ink-soft); max-width: 42ch; }
+.feature .keys { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+kbd {
+  font: 500 13px var(--font); color: var(--ink); background: var(--surface);
+  border: 1px solid var(--hairline); border-bottom-width: 2px; border-radius: 6px; padding: 2px 8px;
+}
+.shot img { border-radius: 12px; box-shadow: var(--shadow); }
+.shot img.small { margin-inline: auto; }
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
+.step { background: var(--surface); border-radius: 16px; padding: 24px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.step .n {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--jade); color: var(--on-jade); font: 700 15px var(--font);
+}
+.step h3 { margin: 6px 0 0; font: 600 19px var(--font-display); }
+.step p { margin: 0; color: var(--ink-soft); font-size: 15px; }
+.cmd {
+  margin-top: 6px; display: flex; align-items: center; gap: 8px;
+  background: var(--code-bg); border-radius: 10px; padding: 8px 8px 8px 12px; min-width: 0;
+}
+.cmd code { font: 13px var(--mono); overflow-wrap: anywhere; flex: 1; min-width: 0; }
+.cmd button {
+  flex: none; font: 600 13px var(--font); color: var(--jade); background: var(--surface);
+  border: 1px solid var(--hairline); border-radius: 7px; padding: 4px 10px; cursor: pointer;
+}
+
+.limits { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; }
+.limits div { border: 1px solid var(--hairline); border-radius: 16px; padding: 22px 24px; }
+.limits h3 { margin: 0 0 6px; font: 600 17px var(--font); }
+.limits p { margin: 0; color: var(--ink-soft); font-size: 15px; }
+
+.closing { text-align: center; }
+.closing .cta { margin-top: 0; }
+.story p { color: var(--ink-soft); margin: 14px 0 0; max-width: 60ch; }
+
+footer { border-top: 1px solid var(--hairline); padding-block: 28px 40px; color: var(--ink-soft); font-size: 13px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+footer a { color: var(--ink-soft); }
+
+@media (max-width: 760px) {
+  .hero { padding-block: 28px 16px; }
+  section { padding-block: 48px; }
+  .feature { grid-template-columns: 1fr; gap: 20px; padding-block: 28px; }
+  .feature:nth-of-type(even) .shot { order: 0; }
+  .steps, .limits { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 1024 1024" aria-hidden="true">
+        <defs><linearGradient id="ome-ground" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A6E57"/><stop offset="1" stop-color="#163D31"/></linearGradient></defs>
+        <rect width="1024" height="1024" rx="230" fill="url(#ome-ground)"/>
+        <path d="M227.56,142.22 H483.56 A85.33,85.33 0 0 1 568.89,227.56 V796.44 A85.33,85.33 0 0 1 483.56,881.78 H227.56 A85.33,85.33 0 0 1 142.22,796.44 V227.56 A85.33,85.33 0 0 1 227.56,142.22 Z" fill="#3DDC84" transform="rotate(4 355.56 512)"/>
+        <path d="M227.56,455.11 H796.44 A85.33,85.33 0 0 1 881.78,540.44 V796.44 A85.33,85.33 0 0 1 796.44,881.78 H227.56 A85.33,85.33 0 0 1 142.22,796.44 V540.44 A85.33,85.33 0 0 1 227.56,455.11 Z" fill="#F6F2EA" transform="rotate(-5 512 668.44)"/>
+      </svg>
+      Ome
+    </a>
+    <nav><a href="https://github.com/tzaqam/ome">GitHub</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero wrap">
+    <h1>Your Android apps, as Mac apps.</h1>
+    <p class="lede">Ome opens the apps on your Android phone in their own Mac windows. You type on the Mac keyboard, and the phone can stay on the desk.</p>
+    <div class="cta">
+      <a class="button" href="https://github.com/tzaqam/ome/releases/latest">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m0 0-4.5-4.5M10 13l4.5-4.5M3 17h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download for Mac
+      </a>
+      <a class="secondary" href="https://github.com/tzaqam/ome">View on GitHub</a>
+    </div>
+    <p class="facts">Free and open source · macOS 14 or later · Apple Silicon · Android 12 or later</p>
+    <div class="stage">
+      <video src="media/ome-demo.mp4" poster="media/ome-demo-poster.jpg" autoplay muted loop playsinline width="1280" height="638"
+        aria-label="Opening Google Play from the Ome launcher, installing Reddit, then opening Google Maps, each in its own Mac window"></video>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="feature">
+        <div>
+          <h3>Each app gets a Dock icon</h3>
+          <p>Open Google Maps and it shows up in the Dock and in ⌘Tab like any other Mac app. ⌘Q closes it.</p>
+          <div class="keys"><kbd>⌘Tab</kbd><kbd>⌘W</kbd><kbd>⌘Q</kbd><kbd>⌘[</kbd></div>
+        </div>
+        <div class="shot"><img src="media/apps-side-by-side.jpg" width="1600" height="909" loading="lazy"
+          alt="Google Maps in a Mac window, with YouTube Music, YouTube, Galaxy Store and Google Play beside it in Stage Manager"></div>
+      </div>
+
+      <div class="feature">
+        <div>
+          <h3>Type on a real keyboard</h3>
+          <p>Paste what you copied on the Mac, scroll with the trackpad, or drag a file onto the window to send it to the phone.</p>
+        </div>
+        <div class="shot"><img src="media/google-play.jpg" width="1600" height="1064" loading="lazy" alt="Google Play in a Mac window"></div>
+      </div>
+
+      <div class="feature">
+        <div>
+          <h3>Notifications</h3>
+          <p>They show up on the Mac with the app's icon. Click one and that app opens. If an app gets too chatty, mute it from the launcher.</p>
+        </div>
+        <div class="shot"><img class="small" src="media/notifications.png" width="358" height="268" loading="lazy" alt="Calendar, Gmail and Tasks notifications from the phone in macOS Notification Center"></div>
+      </div>
+
+      <div class="feature">
+        <div>
+          <h3>You can still use your phone</h3>
+          <p>Each app runs on its own virtual screen, so nothing takes over the phone while Ome has apps open. Sound comes out of the Mac.</p>
+        </div>
+        <div class="shot"><img src="media/youtube-music.jpg" width="1200" height="1323" loading="lazy" alt="YouTube Music in a Mac window, in dark mode"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap story">
+      <h2>Why I made Ome</h2>
+      <p>I had a Samsung with a dead screen. Everything else still worked, but fixing the screen cost more than it was worth, and the phone held books, photos and documents I've kept since I was a teenager. I didn't want it sitting in a drawer.</p>
+      <p>I also build Android apps for work: change the code, run it, look over at the phone, back to the Mac, again and again. With a few devices of different sizes on the desk it gets worse. Now the app I'm testing opens in a window next to my editor.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Getting started</h2>
+      <p class="sub">Ome talks to the phone over the USB cable. It has no servers and no accounts.</p>
+      <div class="steps">
+        <div class="step">
+          <span class="n">1</span>
+          <h3>Download</h3>
+          <p>Unzip Ome, move it to Applications and open it. Ome isn't notarized yet, so macOS can't verify it: close that message, then go to System Settings › Privacy &amp; Security and click Open Anyway. Or run this in Terminal:</p>
+          <div class="cmd"><code id="xattr">xattr -dr com.apple.quarantine /Applications/Ome.app</code><button type="button" id="copy">Copy</button></div>
+        </div>
+        <div class="step">
+          <span class="n">2</span>
+          <h3>Plug in the phone</h3>
+          <p>Turn on USB debugging on the phone, connect it and allow this Mac. Ome installs its small companion app for you.</p>
+        </div>
+        <div class="step">
+          <span class="n">3</span>
+          <h3>Open your apps</h3>
+          <p>Press <kbd>⌃⌥Space</kbd>, type an app's name and hit Return. It opens in its own window.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Limitations</h2>
+      <div class="limits">
+        <div>
+          <h3>Protected apps show up black</h3>
+          <p>Netflix, some banks and some login screens hide themselves from any capture. Android does that, and Ome doesn't get around it.</p>
+        </div>
+        <div>
+          <h3>Tested on Samsung so far</h3>
+          <p>I've only tested it on Samsung devices, including a Galaxy Tab S7. If it works on your phone, or doesn't, <a href="https://github.com/tzaqam/ome/issues/new/choose">open an issue</a> and let me know.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+      <div class="cta">
+        <a class="button" href="https://github.com/tzaqam/ome/releases/latest">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m0 0-4.5-4.5M10 13l4.5-4.5M3 17h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download for Mac
+        </a>
+      </div>
+      <p class="facts">Free and open source · macOS 14 or later</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Ome is free software under the GPL-3.0. <a href="https://github.com/tzaqam/ome">Source on GitHub</a>.</span>
+    <span>Android is a trademark of Google LLC. Ome is not affiliated with Google or Samsung.</span>
+  </div>
+</footer>
+
+<script>
+document.getElementById("copy").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  const command = document.getElementById("xattr");
+  try {
+    await navigator.clipboard.writeText(command.textContent);
+    button.textContent = "Copied";
+  } catch {
+    getSelection().selectAllChildren(command);
+    button.textContent = "Press ⌘C";
+  }
+  setTimeout(() => { button.textContent = "Copy"; }, 2000);
+});
+</script>
+</body>
+</html>
